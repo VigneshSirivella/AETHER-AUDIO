@@ -196,7 +196,28 @@
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item) => (
+          item &&
+          typeof item === 'object' &&
+          typeof item.key === 'string' &&
+          typeof item.name === 'string' &&
+          typeof item.variant === 'string' &&
+          typeof item.price === 'number' &&
+          Number.isFinite(item.price) &&
+          item.price >= 0 &&
+          typeof item.qty === 'number' &&
+          Number.isInteger(item.qty) &&
+          item.qty > 0
+        ))
+        .map((item) => ({
+          key: item.key,
+          name: item.name,
+          variant: item.variant,
+          price: item.price,
+          qty: Math.min(99, item.qty)
+        }));
     } catch (_) {
       return [];
     }
@@ -632,27 +653,63 @@
       shippingStatusEl.textContent = `Add $${freeThreshold - subtotal} more for Free Express Courier`;
     }
 
+    cartItemsEl.textContent = '';
     if (state.cart.length === 0) {
-      cartItemsEl.innerHTML = `<div class="cart-empty">Your shopping cart is empty.<br/>Explore our 12 headphone models to begin.</div>`;
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'cart-empty';
+      emptyEl.appendChild(document.createTextNode('Your shopping cart is empty.'));
+      emptyEl.appendChild(document.createElement('br'));
+      emptyEl.appendChild(document.createTextNode('Explore our 12 headphone models to begin.'));
+      cartItemsEl.appendChild(emptyEl);
       if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
       return;
     }
 
-    cartItemsEl.innerHTML = state.cart.map((item) => `
-      <div class="cart-item" data-key="${item.key}">
-        <div class="cart-item-info">
-          <h4>${item.name}</h4>
-          <span>${item.variant} &middot; $${item.price}</span>
-        </div>
-        <div class="cart-item-controls">
-          <div class="qty-box">
-            <button type="button" data-action="dec" aria-label="Decrease quantity">&minus;</button>
-            <span>${item.qty}</span>
-            <button type="button" data-action="inc" aria-label="Increase quantity">+</button>
-          </div>
-        </div>
-      </div>
-    `).join('');
+    const fragment = document.createDocumentFragment();
+    state.cart.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.dataset.key = item.key;
+
+      const info = document.createElement('div');
+      info.className = 'cart-item-info';
+      const title = document.createElement('h4');
+      title.textContent = item.name;
+      const meta = document.createElement('span');
+      meta.textContent = `${item.variant} \u00b7 $${item.price}`;
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const controls = document.createElement('div');
+      controls.className = 'cart-item-controls';
+      const qtyBox = document.createElement('div');
+      qtyBox.className = 'qty-box';
+
+      const decBtn = document.createElement('button');
+      decBtn.type = 'button';
+      decBtn.dataset.action = 'dec';
+      decBtn.setAttribute('aria-label', 'Decrease quantity');
+      decBtn.textContent = '\u2212';
+
+      const qtySpan = document.createElement('span');
+      qtySpan.textContent = String(item.qty);
+
+      const incBtn = document.createElement('button');
+      incBtn.type = 'button';
+      incBtn.dataset.action = 'inc';
+      incBtn.setAttribute('aria-label', 'Increase quantity');
+      incBtn.textContent = '+';
+
+      qtyBox.appendChild(decBtn);
+      qtyBox.appendChild(qtySpan);
+      qtyBox.appendChild(incBtn);
+      controls.appendChild(qtyBox);
+
+      row.appendChild(info);
+      row.appendChild(controls);
+      fragment.appendChild(row);
+    });
+    cartItemsEl.appendChild(fragment);
   }
 
   cartItemsEl.addEventListener('click', (e) => {
@@ -715,26 +772,36 @@
     state.cart = [];
     saveStoredCart(state.cart);
     renderCart();
-    checkoutFeedback.textContent = `Order ${orderNum} confirmed for ${user.email}!`;
-    showToast(`Order ${orderNum} confirmed`);
+    checkoutFeedback.textContent = `Demo order ${orderNum} recorded for ${user.email} (no payment charged).`;
+    showToast(`Demo order ${orderNum} recorded`);
   });
 
-  // Newsletter Drop Signup
+  // Newsletter Drop Signup (demo preview)
   document.getElementById('newsletter-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const emailInput = document.getElementById('newsletter-email');
     if (emailInput.value.trim()) {
-      showToast('Subscribed to Aether Audio releases');
+      showToast('Demo newsletter signup recorded locally');
       emailInput.value = '';
     }
   });
 
-  // --- Account Session State (synced with login.html) ---
+  // --- Demo Account Session State (synced with login.html, no passwords) ---
   const accountArea = document.getElementById('account-area');
   function getStoredUser() {
     try {
       const raw = localStorage.getItem('aether_user');
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      const name = typeof parsed.name === 'string' ? parsed.name.trim().slice(0, 80) : '';
+      const email = typeof parsed.email === 'string' ? parsed.email.trim().slice(0, 120) : '';
+      if (!name || !email) return null;
+      const clean = { name, email, demoMode: true };
+      if (Object.prototype.hasOwnProperty.call(parsed, 'password')) {
+        localStorage.setItem('aether_user', JSON.stringify(clean));
+      }
+      return clean;
     } catch (_) {
       return null;
     }
@@ -742,9 +809,15 @@
 
   function renderAccountNav() {
     if (!accountArea) return;
+    accountArea.textContent = '';
     const user = getStoredUser();
     if (!user) {
-      accountArea.innerHTML = `<a href="login.html" class="account-btn" id="signin-nav-link">Sign In</a>`;
+      const signInLink = document.createElement('a');
+      signInLink.href = 'login.html';
+      signInLink.className = 'account-btn';
+      signInLink.id = 'signin-nav-link';
+      signInLink.textContent = 'Sign In';
+      accountArea.appendChild(signInLink);
       return;
     }
     const initials = (user.name || 'S')
@@ -752,22 +825,39 @@
       .filter(Boolean)
       .slice(0, 2)
       .map((s) => s[0].toUpperCase())
-      .join('');
-    accountArea.innerHTML = `
-      <span class="account-chip" title="${user.email || ''}">
-        <span class="account-avatar">${initials}</span>
-        <span>${user.name}</span>
-      </span>
-      <button type="button" class="signout-btn" id="signout-btn">Sign Out</button>
-    `;
-    const signoutBtn = document.getElementById('signout-btn');
-    if (signoutBtn) {
-      signoutBtn.addEventListener('click', () => {
+      .join('') || 'S';
+
+    const chip = document.createElement('span');
+    chip.className = 'account-chip';
+    chip.title = user.email;
+
+    const avatar = document.createElement('span');
+    avatar.className = 'account-avatar';
+    avatar.textContent = initials;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = user.name;
+
+    chip.appendChild(avatar);
+    chip.appendChild(nameSpan);
+
+    const signoutBtn = document.createElement('button');
+    signoutBtn.type = 'button';
+    signoutBtn.className = 'signout-btn';
+    signoutBtn.id = 'signout-btn';
+    signoutBtn.textContent = 'Sign Out';
+    signoutBtn.addEventListener('click', () => {
+      try {
         localStorage.removeItem('aether_user');
-        renderAccountNav();
-        showToast('Signed out of Aether Audio');
-      });
-    }
+      } catch (_) {
+        // Ignore storage errors
+      }
+      renderAccountNav();
+      showToast('Signed out of Aether Audio');
+    });
+
+    accountArea.appendChild(chip);
+    accountArea.appendChild(signoutBtn);
   }
 
   // Toast Helper

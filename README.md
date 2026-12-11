@@ -16,9 +16,9 @@ A zero-dependency 3D headphone e-commerce storefront and interactive product sho
   - Interactive 3D tilt cards with hover animations, quick **Add +** to cart, and **3D** inspect buttons that load any model directly into the hero stage.
 - **Custom Order Configurator & Slide-Over Cart**
   - Configure finish and bundle tier (`Studio Standard` or `Mastering Bundle`).
-  - Slide-over shopping cart drawer with `localStorage` persistence (`aether_cart`), quantity controls, dynamic free-shipping progress meter ($200 threshold), and checkout authentication gating that prompts guests to sign in or sign up before confirming an order.
-- **Member Sign-In & Registration (`login.html`, `login.js`)**
-  - Dedicated authentication view with a live 3D headphone showcase, Sign In / Create Account tabs, password visibility toggles, and `localStorage` session persistence (`aether_user`, `aether_users`).
+  - Slide-over shopping cart drawer with `localStorage` persistence (`aether_cart`), quantity controls, dynamic free-shipping progress meter ($200 threshold), and checkout gating that prompts guests to sign in or create a local demo profile before previewing an order.
+- **Demonstration Sign-In & Profile View (`login.html`, `login.js`)**
+  - Dedicated demonstration access view with a live 3D headphone showcase, **Demo Sign In** / **Create Demo Profile** tabs, client-side email validation, and `localStorage` demo session persistence (`aether_user`, `aether_users`) without collecting or storing passwords.
 
 ## Project Structure
 
@@ -29,7 +29,8 @@ AETHER AUDIO/
 ├── styles.css     # Storefront, 3D stage, cart drawer, and auth styling
 ├── engine3d.js    # Zero-dependency WebGL 3D renderer and product geometry
 ├── app.js         # Catalog data, filtering/sorting, scroll choreography, and cart logic
-├── login.js       # Authentication UI controller and localStorage session handling
+├── login.js       # Demonstration profile controller and localStorage session handling
+├── vercel.json    # Security headers configuration for static Vercel deployment
 └── README.md      # Project documentation
 ```
 

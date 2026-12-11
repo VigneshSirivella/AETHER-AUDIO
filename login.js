@@ -1,7 +1,8 @@
 /**
- * AETHER AUDIO — Login & Registration Controller
- * Drives the interactive 3D headphone showcase on login.html, handles tab switching,
- * validation, password visibility toggles, and persists session in localStorage.
+ * AETHER AUDIO — Demonstration Profile & Session Controller
+ * Drives the interactive 3D headphone showcase on login.html, handles demo
+ * Sign In / Create Demo Profile tab switching, email validation, and persists
+ * non-sensitive demonstration session state in localStorage (no passwords).
  */
 
 (function () {
@@ -12,15 +13,6 @@
   const params = new URLSearchParams(window.location.search);
   const initialMode = params.get('mode');
   const fromCheckout = params.get('from') === 'checkout';
-
-  function getRegisteredUsers() {
-    try {
-      const raw = localStorage.getItem(USERS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (_) {
-      return [];
-    }
-  }
 
   const BLOCKED_DOMAINS = new Set([
     'example.com', 'example.org', 'example.net',
@@ -46,60 +38,72 @@
     'outloo.com': 'outlook.com'
   };
 
+  function sanitizeProfile(entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    const name = typeof entry.name === 'string' ? entry.name.trim().slice(0, 80) : '';
+    const email = typeof entry.email === 'string' ? entry.email.trim().slice(0, 120) : '';
+    if (!name || !email) return null;
+    return {
+      name,
+      email,
+      createdAt: typeof entry.createdAt === 'number' ? entry.createdAt : Date.now()
+    };
+  }
+
+  function getDemoProfiles() {
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      const cleaned = parsed.map(sanitizeProfile).filter(Boolean);
+      // Scrub any legacy password field from previous browser storage
+      if (parsed.some((item) => item && Object.prototype.hasOwnProperty.call(item, 'password'))) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(cleaned));
+      }
+      return cleaned;
+    } catch (_) {
+      return [];
+    }
+  }
+
   function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
   }
 
-  async function verifyEmailDomain(email) {
-    const parts = email.toLowerCase().split('@');
-    const domain = parts[1];
-    if (!domain) {
+  function validateEmailInput(email) {
+    if (!isValidEmail(email)) {
       return { ok: false, message: 'Please enter a valid email address.' };
     }
+    const parts = email.toLowerCase().split('@');
+    const domain = parts[1];
     if (DOMAIN_TYPOS[domain]) {
       return { ok: false, message: `Did you mean ${parts[0]}@${DOMAIN_TYPOS[domain]}?` };
     }
     if (BLOCKED_DOMAINS.has(domain)) {
-      return { ok: false, message: 'Disposable or placeholder email domains are not allowed. Use a real email address.' };
+      return { ok: false, message: 'Disposable or placeholder email domains are not allowed.' };
     }
-
-    // Live DNS MX check when online to reject non-existent domains
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
-    try {
-      const res = await fetch(
-        `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`,
-        controller ? { signal: controller.signal } : undefined
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (data.Status !== 0 || !Array.isArray(data.Answer) || data.Answer.length === 0) {
-          return { ok: false, message: 'This email domain does not exist or cannot receive mail.' };
-        }
-      }
-    } catch (_) {
-      // Offline or DNS lookup blocked; rely on syntax and blocklist checks
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-
     return { ok: true };
   }
 
-  function saveRegisteredUser(newUser) {
+  function saveDemoProfile(newProfile) {
     try {
-      const users = getRegisteredUsers();
-      const idx = users.findIndex((u) => u.email.toLowerCase() === newUser.email.toLowerCase());
+      const safe = sanitizeProfile(newProfile);
+      if (!safe) return;
+      const profiles = getDemoProfiles();
+      const idx = profiles.findIndex((u) => u.email.toLowerCase() === safe.email.toLowerCase());
       if (idx >= 0) {
-        users[idx] = newUser;
+        profiles[idx] = safe;
       } else {
-        users.push(newUser);
+        profiles.push(safe);
       }
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(USERS_KEY, JSON.stringify(profiles));
     } catch (_) {
       // Ignore storage errors
     }
   }
+
+  // Scrub any legacy fields on active demo session
+  getDemoProfiles();
 
   // Initialize 3D showcase headphone on login page
   const loginCanvas = document.getElementById('login-3d-canvas');
@@ -116,7 +120,7 @@
     });
   }
 
-  // Tab Switching (Sign In / Create Account)
+  // Tab Switching (Demo Sign In / Create Demo Profile)
   const tabSignIn = document.getElementById('tab-signin');
   const tabRegister = document.getElementById('tab-register');
   const signInForm = document.getElementById('signin-form');
@@ -139,27 +143,22 @@
     showTab('register');
   }
 
-  // Show/Hide Password Toggles
-  document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const input = document.getElementById(btn.dataset.target);
-      if (!input) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      btn.textContent = isHidden ? 'Hide' : 'Show';
-    });
-  });
-
   function saveSessionAndRedirect(user) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+      const session = {
+        name: user.name,
+        email: user.email,
+        demoMode: true,
+        signedInAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     } catch (_) {
       // Ignore storage errors
     }
     window.location.href = fromCheckout ? 'index.html?openCart=1' : 'index.html';
   }
 
-  // Sign In Submit
+  // Demo Sign In Submit
   const signInError = document.getElementById('signin-error');
   const signInSuccess = document.getElementById('signin-success');
 
@@ -174,100 +173,51 @@
     signInSuccess.textContent = '';
 
     const email = document.getElementById('signin-email').value.trim();
-    const pw = document.getElementById('signin-password').value;
-
     if (!isValidEmail(email)) {
       signInError.textContent = 'Please enter a valid email address.';
       return;
     }
-    if (pw.length < 6) {
-      signInError.textContent = 'Password must be at least 6 characters.';
-      return;
-    }
 
-    const registered = getRegisteredUsers().find(
+    const registered = getDemoProfiles().find(
       (u) => u.email.toLowerCase() === email.toLowerCase()
     );
     if (!registered) {
-      signInError.textContent = 'No account found for this email. Please create an account first.';
-      return;
-    }
-    if (registered.password !== pw) {
-      signInError.textContent = 'Incorrect password for this account.';
+      signInError.textContent = 'No demo profile found for this email. Create a demo profile first.';
       return;
     }
 
     saveSessionAndRedirect({
-      name: registered.name || 'Studio Member',
-      email: registered.email,
-      signedInAt: Date.now()
+      name: registered.name,
+      email: registered.email
     });
   });
 
-  // Forgot Password inline feedback
-  document.getElementById('forgot-btn').addEventListener('click', () => {
-    signInError.textContent = '';
-    const email = document.getElementById('signin-email').value.trim();
-    if (!isValidEmail(email)) {
-      signInError.textContent = 'Enter your email address first to send a reset link.';
-      return;
-    }
-    signInSuccess.textContent = `Password reset instructions sent to ${email}.`;
-  });
-
-  // Create Account Submit
+  // Create Demo Profile Submit
   const registerError = document.getElementById('register-error');
-  const registerSubmitBtn = registerForm.querySelector('button[type="submit"]');
 
   registerForm.addEventListener('input', () => {
     registerError.textContent = '';
   });
 
-  registerForm.addEventListener('submit', async (e) => {
+  registerForm.addEventListener('submit', (e) => {
     e.preventDefault();
     registerError.textContent = '';
 
     const name = document.getElementById('reg-name').value.trim();
     const email = document.getElementById('reg-email').value.trim();
-    const pw = document.getElementById('reg-password').value;
-    const confirm = document.getElementById('reg-confirm').value;
 
     if (name.length < 2) {
-      registerError.textContent = 'Please enter your full name.';
+      registerError.textContent = 'Please enter a display name (at least 2 characters).';
       return;
     }
-    if (!isValidEmail(email)) {
-      registerError.textContent = 'Please enter a valid email address.';
-      return;
-    }
-    if (pw.length < 6) {
-      registerError.textContent = 'Password must be at least 6 characters.';
-      return;
-    }
-    if (pw !== confirm) {
-      registerError.textContent = 'Passwords do not match.';
+    const emailCheck = validateEmailInput(email);
+    if (!emailCheck.ok) {
+      registerError.textContent = emailCheck.message;
       return;
     }
 
-    if (registerSubmitBtn) {
-      registerSubmitBtn.disabled = true;
-      registerSubmitBtn.textContent = 'Verifying email...';
-    }
-    const domainCheck = await verifyEmailDomain(email);
-    if (registerSubmitBtn) {
-      registerSubmitBtn.disabled = false;
-      registerSubmitBtn.textContent = 'Create Account';
-    }
-    if (!domainCheck.ok) {
-      registerError.textContent = domainCheck.message;
-      return;
-    }
-
-    saveRegisteredUser({ name, email, password: pw });
-    saveSessionAndRedirect({
-      name,
-      email,
-      signedInAt: Date.now()
-    });
+    const profile = { name, email, createdAt: Date.now() };
+    saveDemoProfile(profile);
+    saveSessionAndRedirect(profile);
   });
 })();

@@ -35,16 +35,16 @@
         </div>
 
         <div class="auth-showcase-copy">
-          <span class="eyebrow-text">MEMBER STUDIO ACCESS</span>
+          <span class="eyebrow-text">DEMO STUDIO ACCESS</span>
           <h1>Your Acoustic Profile, Everywhere.</h1>
           <p>
-            Manage registered serial numbers, track 2-day courier deliveries, and check out
-            with saved shipping &amp; acoustic preferences.
+            Preview saved headphone configurations and test the local checkout flow
+            using a browser-only demonstration profile.
           </p>
           <ul class="auth-perks">
-            <li><span class="perk-dot"></span><span>Priority access to Limited Ceramic &amp; Carbon drops</span></li>
-            <li><span class="perk-dot"></span><span>Instant 2-Year Hardware &amp; Cushion Care registration</span></li>
-            <li><span class="perk-dot"></span><span>1-Click Express Checkout across all 12 headphone models</span></li>
+            <li><span class="perk-dot"></span><span>Priority preview of Limited Ceramic &amp; Carbon drops</span></li>
+            <li><span class="perk-dot"></span><span>2-Year Hardware &amp; Cushion Care overview</span></li>
+            <li><span class="perk-dot"></span><span>Local Demo Checkout across all 12 headphone models</span></li>
           </ul>
         </div>
       </section>
@@ -58,56 +58,40 @@
 
           <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
             <button type="button" class="auth-tab is-active" id="tab-signin" role="tab" aria-selected="true">
-              Sign In
+              Demo Sign In
             </button>
             <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">
-              Create Account
+              Create Demo Profile
             </button>
           </div>
 
-          <!-- Sign In Form -->
+          <!-- Demo Sign In Form -->
           <form id="signin-form" class="auth-form" novalidate>
             <div class="form-head">
-              <h2>Welcome back</h2>
-              <p>Sign in with your Aether Audio account email and password.</p>
+              <h2>Demo Studio Sign In</h2>
+              <p>Sign in with a local demonstration profile saved in your browser. No password is required or collected.</p>
             </div>
 
             <div class="input-group">
               <label for="signin-email">Email address</label>
-              <input type="email" id="signin-email" placeholder="alex@aetheraudio.com" autocomplete="email" required />
+              <input type="email" id="signin-email" placeholder="alex@gmail.com" autocomplete="email" required />
             </div>
-
-            <div class="input-group">
-              <div class="label-row">
-                <label for="signin-password">Password</label>
-                <button type="button" class="text-link-btn" id="forgot-btn">Forgot password?</button>
-              </div>
-              <div class="password-wrap">
-                <input type="password" id="signin-password" placeholder="Enter your password" autocomplete="current-password" required />
-                <button type="button" class="toggle-pw-btn" data-target="signin-password" aria-label="Show password">Show</button>
-              </div>
-            </div>
-
-            <label class="remember-row">
-              <input type="checkbox" id="remember-me" checked />
-              <span>Keep me signed in on this device</span>
-            </label>
 
             <p class="auth-error" id="signin-error" role="alert"></p>
             <p class="auth-success" id="signin-success" role="status"></p>
 
-            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            <button type="submit" class="btn btn-primary btn-full">Sign In (Demo)</button>
           </form>
 
-          <!-- Create Account Form -->
+          <!-- Create Demo Profile Form -->
           <form id="register-form" class="auth-form is-hidden" novalidate>
             <div class="form-head">
-              <h2>Create Studio Account</h2>
-              <p>Join Aether Audio for express checkout and 2-year warranty care.</p>
+              <h2>Create Demo Profile</h2>
+              <p>Create a browser-local demo profile to preview checkout. No passwords or real credentials are collected.</p>
             </div>
 
             <div class="input-group">
-              <label for="reg-name">Full name</label>
+              <label for="reg-name">Display name</label>
               <input type="text" id="reg-name" placeholder="Alex Mercer" autocomplete="name" required />
             </div>
 
@@ -116,33 +100,20 @@
               <input type="email" id="reg-email" placeholder="alex@gmail.com" autocomplete="email" required />
             </div>
 
-            <div class="input-group">
-              <label for="reg-password">Password</label>
-              <div class="password-wrap">
-                <input type="password" id="reg-password" placeholder="At least 6 characters" autocomplete="new-password" required />
-                <button type="button" class="toggle-pw-btn" data-target="reg-password" aria-label="Show password">Show</button>
-              </div>
-            </div>
-
-            <div class="input-group">
-              <label for="reg-confirm">Confirm password</label>
-              <input type="password" id="reg-confirm" placeholder="Repeat password" autocomplete="new-password" required />
-            </div>
-
             <p class="auth-error" id="register-error" role="alert"></p>
 
-            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            <button type="submit" class="btn btn-primary btn-full">Create Demo Profile</button>
           </form>
 
           <p class="auth-demo-note">
-            Local demo storefront session only &mdash; data stays in your browser and no real credentials or payments are collected.
+            Demonstration mode only &mdash; profiles are stored locally in your browser without a backend server. Do not enter sensitive personal data; no passwords or payments are collected.
           </p>
         </div>
       </section>
     </div>
   </main>
 
-  <script src="engine3d.js?v=2"></script>
-  <script src="login.js?v=2"></script>
+  <script src="engine3d.js"></script>
+  <script src="login.js"></script>
 </body>
 </html>
