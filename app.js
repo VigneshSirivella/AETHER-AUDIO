@@ -602,7 +602,6 @@
   const shippingStatusEl = document.getElementById('shipping-status');
   const meterFillEl = document.getElementById('meter-fill');
   const checkoutBtn = document.getElementById('checkout-btn');
-  const checkoutAuthPrompt = document.getElementById('checkout-auth-prompt');
   const checkoutFeedback = document.getElementById('checkout-feedback');
 
   function openDrawer() {
@@ -629,7 +628,6 @@
       state.cart.push({ ...item, qty: 1 });
     }
     checkoutFeedback.textContent = '';
-    if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
     saveStoredCart(state.cart);
     renderCart();
     showToast(`Added ${item.name} to cart`);
@@ -661,7 +659,6 @@
       emptyEl.appendChild(document.createElement('br'));
       emptyEl.appendChild(document.createTextNode('Explore our 12 headphone models to begin.'));
       cartItemsEl.appendChild(emptyEl);
-      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
       return;
     }
 
@@ -756,23 +753,14 @@
 
   checkoutBtn.addEventListener('click', () => {
     if (state.cart.length === 0) {
-      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
       checkoutFeedback.textContent = 'Add a headphone or accessory first.';
       return;
     }
-    const user = getStoredUser();
-    if (!user) {
-      checkoutFeedback.textContent = '';
-      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.remove('is-hidden');
-      showToast('Please sign in or sign up to checkout');
-      return;
-    }
-    if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
     const orderNum = `AE-${Math.floor(100000 + Math.random() * 900000)}`;
     state.cart = [];
     saveStoredCart(state.cart);
     renderCart();
-    checkoutFeedback.textContent = `Demo order ${orderNum} recorded for ${user.email} (no payment charged).`;
+    checkoutFeedback.textContent = `Demo order ${orderNum} recorded (no payment charged).`;
     showToast(`Demo order ${orderNum} recorded`);
   });
 
@@ -786,78 +774,12 @@
     }
   });
 
-  // --- Demo Account Session State (synced with login.html, no passwords) ---
-  const accountArea = document.getElementById('account-area');
-  function getStoredUser() {
-    try {
-      const raw = localStorage.getItem('aether_user');
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return null;
-      const name = typeof parsed.name === 'string' ? parsed.name.trim().slice(0, 80) : '';
-      const email = typeof parsed.email === 'string' ? parsed.email.trim().slice(0, 120) : '';
-      if (!name || !email) return null;
-      const clean = { name, email, demoMode: true };
-      if (Object.prototype.hasOwnProperty.call(parsed, 'password')) {
-        localStorage.setItem('aether_user', JSON.stringify(clean));
-      }
-      return clean;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function renderAccountNav() {
-    if (!accountArea) return;
-    accountArea.textContent = '';
-    const user = getStoredUser();
-    if (!user) {
-      const signInLink = document.createElement('a');
-      signInLink.href = 'login.html';
-      signInLink.className = 'account-btn';
-      signInLink.id = 'signin-nav-link';
-      signInLink.textContent = 'Sign In';
-      accountArea.appendChild(signInLink);
-      return;
-    }
-    const initials = (user.name || 'S')
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((s) => s[0].toUpperCase())
-      .join('') || 'S';
-
-    const chip = document.createElement('span');
-    chip.className = 'account-chip';
-    chip.title = user.email;
-
-    const avatar = document.createElement('span');
-    avatar.className = 'account-avatar';
-    avatar.textContent = initials;
-
-    const nameSpan = document.createElement('span');
-    nameSpan.textContent = user.name;
-
-    chip.appendChild(avatar);
-    chip.appendChild(nameSpan);
-
-    const signoutBtn = document.createElement('button');
-    signoutBtn.type = 'button';
-    signoutBtn.className = 'signout-btn';
-    signoutBtn.id = 'signout-btn';
-    signoutBtn.textContent = 'Sign Out';
-    signoutBtn.addEventListener('click', () => {
-      try {
-        localStorage.removeItem('aether_user');
-      } catch (_) {
-        // Ignore storage errors
-      }
-      renderAccountNav();
-      showToast('Signed out of Aether Audio');
-    });
-
-    accountArea.appendChild(chip);
-    accountArea.appendChild(signoutBtn);
+  // Clean up any legacy auth storage keys if present from earlier sessions
+  try {
+    localStorage.removeItem('aether_user');
+    localStorage.removeItem('aether_users');
+  } catch (_) {
+    // Ignore storage errors
   }
 
   // Toast Helper
@@ -873,19 +795,8 @@
   }
 
   // Initial render
-  renderAccountNav();
   renderCatalog();
   applyFinish(state.finish);
   renderCart();
   updateScrollChoreography();
-
-  if (new URLSearchParams(window.location.search).get('openCart') === '1') {
-    openDrawer();
-    const cleanUrl = `${window.location.pathname}${window.location.hash}`;
-    window.history.replaceState({}, '', cleanUrl);
-    const user = getStoredUser();
-    if (user) {
-      showToast(`Signed in as ${user.name}. Ready for checkout.`);
-    }
-  }
 })();

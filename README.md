@@ -16,20 +16,16 @@ A zero-dependency 3D headphone e-commerce storefront and interactive product sho
   - Interactive 3D tilt cards with hover animations, quick **Add +** to cart, and **3D** inspect buttons that load any model directly into the hero stage.
 - **Custom Order Configurator & Slide-Over Cart**
   - Configure finish and bundle tier (`Studio Standard` or `Mastering Bundle`).
-  - Slide-over shopping cart drawer with `localStorage` persistence (`aether_cart`), quantity controls, dynamic free-shipping progress meter ($200 threshold), and checkout gating that prompts guests to sign in or create a local demo profile before previewing an order.
-- **Demonstration Sign-In & Profile View (`login.html`, `login.js`)**
-  - Dedicated demonstration access view with a live 3D headphone showcase, **Demo Sign In** / **Create Demo Profile** tabs, client-side email validation, and `localStorage` demo session persistence (`aether_user`, `aether_users`) without collecting or storing passwords.
+  - Slide-over shopping cart drawer with `localStorage` persistence (`aether_cart`), quantity controls, dynamic free-shipping progress meter ($200 threshold), and demo order preview.
 
 ## Project Structure
 
 ```text
 AETHER AUDIO/
 ├── index.html     # Main storefront, 3D stage, catalog, configurator, and cart drawer
-├── login.html     # Member sign-in and account creation page
-├── styles.css     # Storefront, 3D stage, cart drawer, and auth styling
+├── styles.css     # Storefront, 3D stage, and cart drawer styling
 ├── engine3d.js    # Zero-dependency WebGL 3D renderer and product geometry
 ├── app.js         # Catalog data, filtering/sorting, scroll choreography, and cart logic
-├── login.js       # Demonstration profile controller and localStorage session handling
 ├── vercel.json    # Security headers configuration for static Vercel deployment
 └── README.md      # Project documentation
 ```
