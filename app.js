@@ -190,6 +190,26 @@
     }
   ];
 
+  const CART_STORAGE_KEY = 'aether_cart';
+
+  function loadStoredCart() {
+    try {
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveStoredCart(cart) {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
   const state = {
     finish: 'obsidian',
     edition: 'standard',
@@ -199,7 +219,7 @@
     search: '',
     sort: 'featured',
     activeHeroProduct: CATALOG[0],
-    cart: []
+    cart: loadStoredCart()
   };
 
   // --- Initialize Main 3D WebGL Engine ---
@@ -561,6 +581,7 @@
   const shippingStatusEl = document.getElementById('shipping-status');
   const meterFillEl = document.getElementById('meter-fill');
   const checkoutBtn = document.getElementById('checkout-btn');
+  const checkoutAuthPrompt = document.getElementById('checkout-auth-prompt');
   const checkoutFeedback = document.getElementById('checkout-feedback');
 
   function openDrawer() {
@@ -587,6 +608,8 @@
       state.cart.push({ ...item, qty: 1 });
     }
     checkoutFeedback.textContent = '';
+    if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
+    saveStoredCart(state.cart);
     renderCart();
     showToast(`Added ${item.name} to cart`);
   }
@@ -611,6 +634,7 @@
 
     if (state.cart.length === 0) {
       cartItemsEl.innerHTML = `<div class="cart-empty">Your shopping cart is empty.<br/>Explore our 12 headphone models to begin.</div>`;
+      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
       return;
     }
 
@@ -645,6 +669,7 @@
       state.cart[idx].qty -= 1;
       if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
     }
+    saveStoredCart(state.cart);
     renderCart();
   });
 
@@ -674,16 +699,23 @@
 
   checkoutBtn.addEventListener('click', () => {
     if (state.cart.length === 0) {
+      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
       checkoutFeedback.textContent = 'Add a headphone or accessory first.';
       return;
     }
     const user = getStoredUser();
+    if (!user) {
+      checkoutFeedback.textContent = '';
+      if (checkoutAuthPrompt) checkoutAuthPrompt.classList.remove('is-hidden');
+      showToast('Please sign in or sign up to checkout');
+      return;
+    }
+    if (checkoutAuthPrompt) checkoutAuthPrompt.classList.add('is-hidden');
     const orderNum = `AE-${Math.floor(100000 + Math.random() * 900000)}`;
     state.cart = [];
+    saveStoredCart(state.cart);
     renderCart();
-    checkoutFeedback.textContent = user
-      ? `Order ${orderNum} confirmed for ${user.email}!`
-      : `Order ${orderNum} confirmed! Receipt sent.`;
+    checkoutFeedback.textContent = `Order ${orderNum} confirmed for ${user.email}!`;
     showToast(`Order ${orderNum} confirmed`);
   });
 
@@ -756,4 +788,14 @@
   applyFinish(state.finish);
   renderCart();
   updateScrollChoreography();
+
+  if (new URLSearchParams(window.location.search).get('openCart') === '1') {
+    openDrawer();
+    const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+    const user = getStoredUser();
+    if (user) {
+      showToast(`Signed in as ${user.name}. Ready for checkout.`);
+    }
+  }
 })();

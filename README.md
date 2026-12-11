@@ -16,9 +16,9 @@ A zero-dependency 3D headphone e-commerce storefront and interactive product sho
   - Interactive 3D tilt cards with hover animations, quick **Add +** to cart, and **3D** inspect buttons that load any model directly into the hero stage.
 - **Custom Order Configurator & Slide-Over Cart**
   - Configure finish and bundle tier (`Studio Standard` or `Mastering Bundle`).
-  - Slide-over shopping cart drawer with quantity controls, dynamic free-shipping progress meter ($200 threshold), and simulated order confirmation.
+  - Slide-over shopping cart drawer with `localStorage` persistence (`aether_cart`), quantity controls, dynamic free-shipping progress meter ($200 threshold), and checkout authentication gating that prompts guests to sign in or sign up before confirming an order.
 - **Member Sign-In & Registration (`login.html`, `login.js`)**
-  - Dedicated authentication view with a live 3D headphone showcase, Sign In / Create Account tabs, password visibility toggles, a one-click Demo Account login (`alex@aetheraudio.com`), and `localStorage` session persistence (`aether_user`).
+  - Dedicated authentication view with a live 3D headphone showcase, Sign In / Create Account tabs, password visibility toggles, and `localStorage` session persistence (`aether_user`, `aether_users`).
 
 ## Project Structure
 

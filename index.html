@@ -21,11 +21,8 @@
     <div class="stage-vignette" aria-hidden="true"></div>
   </div>
 
-  <!-- Standard E-Commerce Promo Strip + Navbar -->
+  <!-- Standard E-Commerce Navbar -->
   <header class="navbar" id="navbar">
-    <div class="promo-bar">
-      <span>Free 2-Day Express Shipping on orders over $200 &middot; 30-Day Home Studio Trial</span>
-    </div>
     <div class="nav-inner">
       <a href="#hero" class="brand">
         <span class="brand-mark" aria-hidden="true">
@@ -318,10 +315,6 @@
     <section class="press-strip" aria-label="Store guarantees and reviews">
       <div class="container guarantees-grid">
         <div class="guarantee-item">
-          <strong>2-Day Express Delivery</strong>
-          <span>Insured courier shipping worldwide</span>
-        </div>
-        <div class="guarantee-item">
           <strong>30-Day Home Audition</strong>
           <span>Full refund with prepaid return label</span>
         </div>
@@ -400,6 +393,13 @@
       <button class="btn btn-primary btn-full" id="checkout-btn" type="button">
         Proceed to Checkout
       </button>
+      <div class="checkout-auth-prompt is-hidden" id="checkout-auth-prompt" role="region" aria-label="Account required for checkout">
+        <p>Please sign in or create an account to complete your checkout.</p>
+        <div class="checkout-auth-actions">
+          <a href="login.html?mode=signin&from=checkout" class="btn btn-primary btn-sm">Sign In</a>
+          <a href="login.html?mode=register&from=checkout" class="btn btn-ghost btn-sm">Sign Up</a>
+        </div>
+      </div>
       <p class="checkout-note" id="checkout-feedback"></p>
     </div>
   </aside>
@@ -407,7 +407,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine3d.js"></script>
-  <script src="app.js"></script>
+  <script src="engine3d.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

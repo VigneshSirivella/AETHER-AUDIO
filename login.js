@@ -8,6 +8,98 @@
   'use strict';
 
   const STORAGE_KEY = 'aether_user';
+  const USERS_KEY = 'aether_users';
+  const params = new URLSearchParams(window.location.search);
+  const initialMode = params.get('mode');
+  const fromCheckout = params.get('from') === 'checkout';
+
+  function getRegisteredUsers() {
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  const BLOCKED_DOMAINS = new Set([
+    'example.com', 'example.org', 'example.net',
+    'test.com', 'test.org', 'test.net',
+    'fake.com', 'fakemail.com', 'dummy.com', 'invalid.com', 'localhost',
+    'mailinator.com', 'tempmail.com', 'temp-mail.org', 'guerrillamail.com',
+    'guerrillamail.org', '10minutemail.com', 'yopmail.com', 'throwaway.email',
+    'trashmail.com', 'getnada.com', 'fakeinbox.com', 'sharklasers.com',
+    'dispostable.com', 'maildrop.cc', 'mintemail.com', 'mohmal.com'
+  ]);
+
+  const DOMAIN_TYPOS = {
+    'gmial.com': 'gmail.com',
+    'gmai.com': 'gmail.com',
+    'gamil.com': 'gmail.com',
+    'gnail.com': 'gmail.com',
+    'gmail.co': 'gmail.com',
+    'yaho.com': 'yahoo.com',
+    'yahooo.com': 'yahoo.com',
+    'hotmal.com': 'hotmail.com',
+    'hotmai.com': 'hotmail.com',
+    'outlok.com': 'outlook.com',
+    'outloo.com': 'outlook.com'
+  };
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  }
+
+  async function verifyEmailDomain(email) {
+    const parts = email.toLowerCase().split('@');
+    const domain = parts[1];
+    if (!domain) {
+      return { ok: false, message: 'Please enter a valid email address.' };
+    }
+    if (DOMAIN_TYPOS[domain]) {
+      return { ok: false, message: `Did you mean ${parts[0]}@${DOMAIN_TYPOS[domain]}?` };
+    }
+    if (BLOCKED_DOMAINS.has(domain)) {
+      return { ok: false, message: 'Disposable or placeholder email domains are not allowed. Use a real email address.' };
+    }
+
+    // Live DNS MX check when online to reject non-existent domains
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
+    try {
+      const res = await fetch(
+        `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`,
+        controller ? { signal: controller.signal } : undefined
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.Status !== 0 || !Array.isArray(data.Answer) || data.Answer.length === 0) {
+          return { ok: false, message: 'This email domain does not exist or cannot receive mail.' };
+        }
+      }
+    } catch (_) {
+      // Offline or DNS lookup blocked; rely on syntax and blocklist checks
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+
+    return { ok: true };
+  }
+
+  function saveRegisteredUser(newUser) {
+    try {
+      const users = getRegisteredUsers();
+      const idx = users.findIndex((u) => u.email.toLowerCase() === newUser.email.toLowerCase());
+      if (idx >= 0) {
+        users[idx] = newUser;
+      } else {
+        users.push(newUser);
+      }
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
 
   // Initialize 3D showcase headphone on login page
   const loginCanvas = document.getElementById('login-3d-canvas');
@@ -43,6 +135,10 @@
   tabSignIn.addEventListener('click', () => showTab('signin'));
   tabRegister.addEventListener('click', () => showTab('register'));
 
+  if (initialMode === 'register') {
+    showTab('register');
+  }
+
   // Show/Hide Password Toggles
   document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -55,13 +151,22 @@
   });
 
   function saveSessionAndRedirect(user) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    window.location.href = 'index.html';
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    } catch (_) {
+      // Ignore storage errors
+    }
+    window.location.href = fromCheckout ? 'index.html?openCart=1' : 'index.html';
   }
 
   // Sign In Submit
   const signInError = document.getElementById('signin-error');
   const signInSuccess = document.getElementById('signin-success');
+
+  signInForm.addEventListener('input', () => {
+    signInError.textContent = '';
+    signInSuccess.textContent = '';
+  });
 
   signInForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -71,7 +176,7 @@
     const email = document.getElementById('signin-email').value.trim();
     const pw = document.getElementById('signin-password').value;
 
-    if (!email || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       signInError.textContent = 'Please enter a valid email address.';
       return;
     }
@@ -80,13 +185,21 @@
       return;
     }
 
-    const nameFromEmail = email.split('@')[0]
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+    const registered = getRegisteredUsers().find(
+      (u) => u.email.toLowerCase() === email.toLowerCase()
+    );
+    if (!registered) {
+      signInError.textContent = 'No account found for this email. Please create an account first.';
+      return;
+    }
+    if (registered.password !== pw) {
+      signInError.textContent = 'Incorrect password for this account.';
+      return;
+    }
 
     saveSessionAndRedirect({
-      name: nameFromEmail || 'Studio Member',
-      email,
+      name: registered.name || 'Studio Member',
+      email: registered.email,
       signedInAt: Date.now()
     });
   });
@@ -95,26 +208,22 @@
   document.getElementById('forgot-btn').addEventListener('click', () => {
     signInError.textContent = '';
     const email = document.getElementById('signin-email').value.trim();
-    if (!email || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       signInError.textContent = 'Enter your email address first to send a reset link.';
       return;
     }
     signInSuccess.textContent = `Password reset instructions sent to ${email}.`;
   });
 
-  // Demo Account quick sign-in
-  document.getElementById('demo-login-btn').addEventListener('click', () => {
-    saveSessionAndRedirect({
-      name: 'Alex Mercer',
-      email: 'alex@aetheraudio.com',
-      signedInAt: Date.now()
-    });
-  });
-
   // Create Account Submit
   const registerError = document.getElementById('register-error');
+  const registerSubmitBtn = registerForm.querySelector('button[type="submit"]');
 
-  registerForm.addEventListener('submit', (e) => {
+  registerForm.addEventListener('input', () => {
+    registerError.textContent = '';
+  });
+
+  registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     registerError.textContent = '';
 
@@ -127,7 +236,7 @@
       registerError.textContent = 'Please enter your full name.';
       return;
     }
-    if (!email || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       registerError.textContent = 'Please enter a valid email address.';
       return;
     }
@@ -140,6 +249,21 @@
       return;
     }
 
+    if (registerSubmitBtn) {
+      registerSubmitBtn.disabled = true;
+      registerSubmitBtn.textContent = 'Verifying email...';
+    }
+    const domainCheck = await verifyEmailDomain(email);
+    if (registerSubmitBtn) {
+      registerSubmitBtn.disabled = false;
+      registerSubmitBtn.textContent = 'Create Account';
+    }
+    if (!domainCheck.ok) {
+      registerError.textContent = domainCheck.message;
+      return;
+    }
+
+    saveRegisteredUser({ name, email, password: pw });
     saveSessionAndRedirect({
       name,
       email,
