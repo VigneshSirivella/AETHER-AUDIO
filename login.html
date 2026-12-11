@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In &mdash; AETHER AUDIO</title>
+  <meta name="description" content="Sign in or create your Aether Audio Studio account for express checkout, warranty tracking, and saved headphone configurations." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <div class="studio-backdrop" aria-hidden="true">
+    <div class="glow-orb glow-orb--primary"></div>
+    <div class="glow-orb glow-orb--secondary"></div>
+    <div class="grid-floor"></div>
+  </div>
+
+  <main class="auth-page">
+    <div class="auth-layout">
+      <!-- Left 3D Visual Brand Showcase -->
+      <section class="auth-showcase">
+        <a href="index.html" class="brand auth-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" />
+              <circle cx="14" cy="14" r="5.5" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="14" cy="14" r="1.8" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-name">AETHER</span>
+          <span class="brand-tag">AUDIO</span>
+        </a>
+
+        <div class="auth-canvas-wrap">
+          <canvas id="login-3d-canvas" aria-label="Interactive 3D Aether Studio headphones"></canvas>
+        </div>
+
+        <div class="auth-showcase-copy">
+          <span class="eyebrow-text">MEMBER STUDIO ACCESS</span>
+          <h1>Your Acoustic Profile, Everywhere.</h1>
+          <p>
+            Manage registered serial numbers, track 2-day courier deliveries, and check out
+            with saved shipping &amp; acoustic preferences.
+          </p>
+          <ul class="auth-perks">
+            <li><span class="perk-dot"></span><span>Priority access to Limited Ceramic &amp; Carbon drops</span></li>
+            <li><span class="perk-dot"></span><span>Instant 2-Year Hardware &amp; Cushion Care registration</span></li>
+            <li><span class="perk-dot"></span><span>1-Click Express Checkout across all 12 headphone models</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Right Auth Card -->
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-top-row">
+            <a href="index.html" class="back-link">&larr; Back to Store</a>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="auth-tab is-active" id="tab-signin" role="tab" aria-selected="true">
+              Sign In
+            </button>
+            <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">
+              Create Account
+            </button>
+          </div>
+
+          <!-- Sign In Form -->
+          <form id="signin-form" class="auth-form" novalidate>
+            <div class="form-head">
+              <h2>Welcome back</h2>
+              <p>Sign in with your Aether Audio account email and password.</p>
+            </div>
+
+            <div class="input-group">
+              <label for="signin-email">Email address</label>
+              <input type="email" id="signin-email" placeholder="alex@aetheraudio.com" autocomplete="email" required />
+            </div>
+
+            <div class="input-group">
+              <div class="label-row">
+                <label for="signin-password">Password</label>
+                <button type="button" class="text-link-btn" id="forgot-btn">Forgot password?</button>
+              </div>
+              <div class="password-wrap">
+                <input type="password" id="signin-password" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="toggle-pw-btn" data-target="signin-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <label class="remember-row">
+              <input type="checkbox" id="remember-me" checked />
+              <span>Keep me signed in on this device</span>
+            </label>
+
+            <p class="auth-error" id="signin-error" role="alert"></p>
+            <p class="auth-success" id="signin-success" role="status"></p>
+
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+
+            <div class="auth-divider"><span>or</span></div>
+
+            <button type="button" class="btn btn-ghost btn-full" id="demo-login-btn">
+              Continue with Demo Account
+            </button>
+          </form>
+
+          <!-- Create Account Form -->
+          <form id="register-form" class="auth-form is-hidden" novalidate>
+            <div class="form-head">
+              <h2>Create Studio Account</h2>
+              <p>Join Aether Audio for express checkout and 2-year warranty care.</p>
+            </div>
+
+            <div class="input-group">
+              <label for="reg-name">Full name</label>
+              <input type="text" id="reg-name" placeholder="Alex Mercer" autocomplete="name" required />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-email">Email address</label>
+              <input type="email" id="reg-email" placeholder="alex@example.com" autocomplete="email" required />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-password">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="reg-password" placeholder="At least 6 characters" autocomplete="new-password" required />
+                <button type="button" class="toggle-pw-btn" data-target="reg-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="reg-confirm">Confirm password</label>
+              <input type="password" id="reg-confirm" placeholder="Repeat password" autocomplete="new-password" required />
+            </div>
+
+            <p class="auth-error" id="register-error" role="alert"></p>
+
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="engine3d.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

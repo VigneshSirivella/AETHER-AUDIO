@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER AUDIO — 3D Headphone Storefront</title>
+  <meta name="description" content="Shop flagship spatial ANC headphones, open-back studio monitors, balanced DAC amps, and accessories with real-time 3D previews." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient studio glow synced with active colorway -->
+  <div class="studio-backdrop" aria-hidden="true">
+    <div class="glow-orb glow-orb--primary" id="glow-primary"></div>
+    <div class="glow-orb glow-orb--secondary"></div>
+    <div class="grid-floor"></div>
+  </div>
+
+  <!-- Interactive Fixed WebGL 3D Stage (Hero + Architecture) -->
+  <div class="stage-3d" id="stage-3d">
+    <canvas id="aether-canvas" aria-label="Interactive 3D model of Aether Studio headphones"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+  </div>
+
+  <!-- Standard E-Commerce Promo Strip + Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="promo-bar">
+      <span>Free 2-Day Express Shipping on orders over $200 &middot; 30-Day Home Studio Trial</span>
+    </div>
+    <div class="nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" />
+            <circle cx="14" cy="14" r="5.5" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="14" cy="14" r="1.8" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-name">AETHER</span>
+        <span class="brand-tag">AUDIO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#collection">Shop All (12)</a>
+        <a href="#architecture">3D Engineering</a>
+        <a href="#specs">Configure</a>
+      </nav>
+
+      <div class="nav-actions">
+        <label class="nav-search" aria-label="Search headphones">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input type="search" id="catalog-search" placeholder="Search headphones..." />
+        </label>
+
+        <div id="account-area" class="account-area">
+          <a href="login.html" class="account-btn" id="signin-nav-link">Sign In</a>
+        </div>
+
+        <button class="bag-trigger" id="bag-trigger" type="button" aria-label="Open shopping cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>Cart</span>
+          <span class="bag-count" id="bag-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECTION 1: Interactive 3D Flagship Hero -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span>Flagship Release &middot; In Stock Now</span>
+          </div>
+
+          <h1 class="hero-title">
+            Sculpted Sound.<br />
+            <span class="text-gradient">Pure Dimension.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Machined from Grade-5 titanium with dual 45mm beryllium drivers.
+            Drag the live 3D headphone to inspect every angle or shop all 12 studio models below.
+          </p>
+
+          <!-- Live Colorway Switcher -->
+          <div class="finish-picker" role="group" aria-label="Select finish">
+            <div class="finish-header">
+              <span class="finish-label">Finish</span>
+              <span class="finish-active-name" id="active-finish-name">Obsidian Titanium</span>
+            </div>
+            <div class="swatch-row" id="hero-swatches">
+              <button class="swatch-btn is-active" data-finish="obsidian" aria-label="Obsidian Titanium">
+                <span class="swatch-core" style="--c1:#232730; --c2:#ff9642;"></span>
+              </button>
+              <button class="swatch-btn" data-finish="glacier" aria-label="Glacier Pearl">
+                <span class="swatch-core" style="--c1:#e6eaf0; --c2:#58c9ff;"></span>
+              </button>
+              <button class="swatch-btn" data-finish="champagne" aria-label="Champagne Bronze">
+                <span class="swatch-core" style="--c1:#b99573; --c2:#eab676;"></span>
+              </button>
+              <button class="swatch-btn" data-finish="cobalt" aria-label="Cobalt Pulse">
+                <span class="swatch-core" style="--c1:#213d76; --c2:#38efe0;"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Pricing & Actions -->
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="hero-add-btn" type="button">
+              <span>Add to Cart</span>
+              <span class="btn-divider"></span>
+              <span>$549</span>
+            </button>
+            <a class="btn btn-ghost" href="#collection">
+              <span>Shop All 12 Models</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M19 12l-7 7-7-7" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <span>Free Express Shipping</span>
+            <span class="dot-sep">&bull;</span>
+            <span>30-Day Home Trial</span>
+            <span class="dot-sep">&bull;</span>
+            <span>2-Year Warranty</span>
+          </div>
+        </div>
+
+        <!-- 3D Viewport Controls Overlay -->
+        <div class="viewport-hud">
+          <div class="hud-pill hud-hint">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+            </svg>
+            <span>Drag 3D Model to Orbit 360&deg;</span>
+          </div>
+          <div class="hud-controls">
+            <button class="hud-btn" id="toggle-explode-btn" type="button">
+              <span class="hud-dot"></span>
+              <span id="explode-btn-label">Exploded View</span>
+            </button>
+            <button class="hud-btn" id="reset-view-btn" type="button" title="Reset 3D camera">
+              Reset Orbit
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Normal E-Commerce Storefront Grid (12 Headphone Products) -->
+    <section class="collection" id="collection">
+      <div class="container">
+        <div class="store-header">
+          <div>
+            <span class="eyebrow-text">HEADPHONE STOREFRONT</span>
+            <h2>All Headphones &amp; Studio Gear</h2>
+          </div>
+
+          <div class="store-toolbar">
+            <div class="filter-tabs" id="category-tabs" role="tablist" aria-label="Filter by category">
+              <button class="filter-tab is-active" data-category="all" type="button">All (12)</button>
+              <button class="filter-tab" data-category="anc" type="button">Over-Ear ANC</button>
+              <button class="filter-tab" data-category="open-back" type="button">Open-Back</button>
+              <button class="filter-tab" data-category="dj" type="button">Studio &amp; DJ</button>
+              <button class="filter-tab" data-category="care" type="button">Amps &amp; Care</button>
+            </div>
+
+            <div class="sort-wrap">
+              <span class="results-count" id="results-count">Showing 12 products</span>
+              <select id="sort-select" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Top Rated</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Scroll-Choreographed 3D Acoustic Architecture -->
+    <section class="architecture" id="architecture">
+      <div class="container arch-layout">
+        <div class="arch-steps">
+          <article class="arch-card is-active" data-step="0">
+            <span class="step-index">01 / ACOUSTIC CHAMBER</span>
+            <h2>Zero-Resonance Titanium Shells</h2>
+            <p>
+              Dual-layer anodized earcups eliminate standing waves at high SPL while housing a custom
+              optical light-pipe telemetry ring and knurled digital crown.
+            </p>
+            <ul class="mini-specs">
+              <li><span>Shell Material</span><strong>Grade-5 Anodized Ti</strong></li>
+              <li><span>Acoustic Isolation</span><strong>48 dB Hybrid ANC</strong></li>
+            </ul>
+          </article>
+
+          <article class="arch-card" data-step="1">
+            <span class="step-index">02 / EXPLODED CORE</span>
+            <h2>45mm Beryllium-Ti Transducers</h2>
+            <p>
+              Watch the assembly separate in 3D space: a high-flux neodymium motor and oxygen-free
+              copper voice coil drive an ultra-stiff dome from 4 Hz to 48 kHz.
+            </p>
+            <ul class="mini-specs">
+              <li><span>THD Distortion</span><strong>&lt; 0.04% @ 1 kHz</strong></li>
+              <li><span>DAC Pipeline</span><strong>24-bit / 192 kHz USB-C</strong></li>
+            </ul>
+          </article>
+
+          <article class="arch-card" data-step="2">
+            <span class="step-index">03 / ERGONOMIC BALANCE</span>
+            <h2>Cloud-Knit Memory Cushioning</h2>
+            <p>
+              Magnetically docked acoustic seals distribute clamping force evenly across any profile,
+              paired with a breathable micro-weave headband arch.
+            </p>
+            <ul class="mini-specs">
+              <li><span>Total Weight</span><strong>285 Grams</strong></li>
+              <li><span>Battery Endurance</span><strong>40 Hours Spatial ANC</strong></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="arch-stage-spacer" aria-hidden="true">
+          <div class="callout-badge" id="arch-callout">
+            <span class="callout-line"></span>
+            <span class="callout-text" id="arch-callout-text">Interactive 3D Chamber</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Specs Bento & Interactive Configurator -->
+    <section class="specs-section" id="specs">
+      <div class="container">
+        <div class="bento-grid">
+          <div class="bento-stat">
+            <span class="stat-num">40<sup>h</sup></span>
+            <span class="stat-label">Spatial ANC Playback</span>
+          </div>
+          <div class="bento-stat">
+            <span class="stat-num">48<sup>dB</sup></span>
+            <span class="stat-label">Adaptive Noise Floor</span>
+          </div>
+          <div class="bento-stat">
+            <span class="stat-num">45<sup>mm</sup></span>
+            <span class="stat-label">Beryllium-Ti Driver</span>
+          </div>
+          <div class="bento-stat">
+            <span class="stat-num">285<sup>g</sup></span>
+            <span class="stat-label">Magnesium Architecture</span>
+          </div>
+        </div>
+
+        <div class="configurator-panel">
+          <div class="config-copy">
+            <span class="eyebrow-text">CUSTOM ORDER</span>
+            <h2>Configure Aether Studio</h2>
+            <p>
+              Select your anodized finish and bundle tier. Every headphone ships calibrated with
+              a braided USB-C lossless cable and serialized inspection card.
+            </p>
+          </div>
+
+          <div class="config-controls">
+            <div class="config-row">
+              <span class="config-title">1. Finish</span>
+              <div class="config-pills" id="config-finish-pills">
+                <button type="button" class="pill-choice is-active" data-finish="obsidian">Obsidian</button>
+                <button type="button" class="pill-choice" data-finish="glacier">Glacier</button>
+                <button type="button" class="pill-choice" data-finish="champagne">Champagne</button>
+                <button type="button" class="pill-choice" data-finish="cobalt">Cobalt</button>
+              </div>
+            </div>
+
+            <div class="config-row">
+              <span class="config-title">2. Bundle Edition</span>
+              <div class="config-pills" id="config-edition-pills">
+                <button type="button" class="pill-choice is-active" data-edition="standard" data-price="549">
+                  Studio Standard &mdash; $549
+                </button>
+                <button type="button" class="pill-choice" data-edition="founders" data-price="679">
+                  Mastering Bundle (+ Dock &amp; Pads) &mdash; $679
+                </button>
+              </div>
+            </div>
+
+            <div class="config-submit-row">
+              <div class="config-total">
+                <span>Configured Total</span>
+                <strong id="config-price">$549</strong>
+              </div>
+              <button class="btn btn-primary" id="config-add-btn" type="button">
+                Add Configured Unit to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Store Guarantees & Press -->
+    <section class="press-strip" aria-label="Store guarantees and reviews">
+      <div class="container guarantees-grid">
+        <div class="guarantee-item">
+          <strong>2-Day Express Delivery</strong>
+          <span>Insured courier shipping worldwide</span>
+        </div>
+        <div class="guarantee-item">
+          <strong>30-Day Home Audition</strong>
+          <span>Full refund with prepaid return label</span>
+        </div>
+        <div class="guarantee-item">
+          <strong>2-Year Hardware Care</strong>
+          <span>Includes earpad &amp; battery coverage</span>
+        </div>
+        <div class="guarantee-item">
+          <strong>0% APR Financing</strong>
+          <span>Split into 4 interest-free payments</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <strong>AETHER AUDIO</strong>
+        <p>Reference headphone engineering &amp; spatial acoustics. Zurich &middot; San Francisco.</p>
+        <form class="newsletter-form" id="newsletter-form">
+          <input type="email" id="newsletter-email" placeholder="Email for exclusive drops..." required aria-label="Email address" />
+          <button type="submit">Join</button>
+        </form>
+      </div>
+
+      <div class="footer-col">
+        <h4>Shop Headphones</h4>
+        <a href="#collection">Over-Ear ANC</a>
+        <a href="#collection">Open-Back Studio</a>
+        <a href="#collection">DJ &amp; Monitoring</a>
+        <a href="#collection">DAC Amps &amp; Cables</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Customer Care</h4>
+        <a href="#specs">Shipping &amp; Delivery</a>
+        <a href="#specs">30-Day Returns</a>
+        <a href="#specs">Warranty Registration</a>
+        <a href="#specs">Replacement Cushions</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Acoustic Labs</h4>
+        <a href="#architecture">3D Architecture</a>
+        <a href="#architecture">Driver Engineering</a>
+        <a href="#hero">Studio Flagship</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Aether Audio Labs. All rights reserved.</span>
+      <span>Visa &middot; Mastercard &middot; Apple Pay &middot; PayPal</span>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Cart" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Shopping Cart</h3>
+      <button class="drawer-close" id="drawer-close" type="button" aria-label="Close cart">&times;</button>
+    </div>
+
+    <div class="shipping-meter">
+      <span id="shipping-status">Complimentary Express Courier unlocked</span>
+      <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="drawer-footer">
+      <div class="subtotal-row">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal">$0</strong>
+      </div>
+      <button class="btn btn-primary btn-full" id="checkout-btn" type="button">
+        Proceed to Checkout
+      </button>
+      <p class="checkout-note" id="checkout-feedback"></p>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="engine3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
